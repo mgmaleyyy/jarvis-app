@@ -3,127 +3,458 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>J.A.R.V.I.S. – stáhnout</title>
-<meta name="description" content="Osobní asistent J.A.R.V.I.S. pro Windows. Stáhni instalačku a za minutu jedeš.">
+<title>J.A.R.V.I.S. – osobní asistent pro Windows</title>
+<meta name="description" content="Osobní asistent J.A.R.V.I.S. pro Windows. Mluví česky, živá 3D Země od NASA, mozek zdarma. Stáhni a za minutu jedeš.">
 <meta property="og:title" content="J.A.R.V.I.S. – osobní asistent pro Windows">
 <meta property="og:description" content="Stáhni, nainstaluj, řekni mu jak se jmenuješ. Hotovo.">
+<meta name="theme-color" content="#010409">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="tex/day.jpg">
 <style>
-:root{--bg:#02060b;--ink:#e8f4ff;--dim:#8ea6ba;--line:rgba(120,200,255,.16);--c:#6fd3ff;--w:#ffb45a}
+:root{
+  --bg:#010409;--bg2:#050b14;--ink:#eef6ff;--dim:#8ba1b5;--faint:#4d6276;
+  --line:rgba(140,205,255,.12);--line2:rgba(140,205,255,.22);
+  --c:#7cd6ff;--c2:#3aa8ff;--w:#ffb85c;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-a{color:var(--c)}
-.wrap{max-width:1100px;margin:0 auto;padding:0 max(5vw,18px)}
-header{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
-.brand{font:700 16px Rajdhani,sans-serif;letter-spacing:.32em;color:var(--c);text-shadow:0 0 18px rgba(111,211,255,.5)}
-header a{color:var(--dim);text-decoration:none;font-size:14px}
-.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center;padding:40px 0 70px}
-h1{font:700 clamp(42px,6.4vw,76px)/1 Rajdhani,sans-serif;margin:0 0 18px;text-wrap:balance}
-h1 span{color:var(--c)}
-.lead{font-size:18px;color:var(--dim);max-width:34em;margin:0 0 28px}
-.dl{display:inline-flex;align-items:center;gap:14px;height:62px;padding:0 28px;border-radius:18px;background:var(--c);color:#02121d;text-decoration:none;font-weight:600;font-size:18px;box-shadow:0 0 0 1px rgba(111,211,255,.6),0 18px 60px -12px rgba(111,211,255,.55);transition:transform .2s,box-shadow .2s}
-.dl:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(111,211,255,.8),0 24px 70px -10px rgba(111,211,255,.7)}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--c);text-decoration:none}
+::selection{background:rgba(124,214,255,.3)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(5vw,20px)}
+
+/* ---------- nav ---------- */
+nav{position:fixed;inset:0 0 auto;z-index:50;transition:background .5s,backdrop-filter .5s,border-color .5s;border-bottom:1px solid transparent}
+nav.solid{background:rgba(1,4,9,.62);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-color:var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{font:700 15px Rajdhani,sans-serif;letter-spacing:.34em;color:var(--ink);display:flex;align-items:center;gap:12px}
+.brand i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c),0 0 0 4px rgba(124,214,255,.12)}
+.links{display:flex;gap:28px;align-items:center;font-size:14px}
+.links a{color:var(--dim);transition:color .3s}.links a:hover{color:var(--ink)}
+.pill{height:38px;padding:0 16px;border-radius:19px;border:1px solid var(--line2);display:inline-flex;align-items:center;gap:8px;color:var(--ink)!important;background:rgba(124,214,255,.06);transition:background .3s,border-color .3s}
+.pill:hover{background:rgba(124,214,255,.14);border-color:rgba(124,214,255,.5)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;height:100svh;min-height:680px;overflow:hidden}
+#earth{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(60% 80% at 18% 55%,rgba(1,4,9,.75),transparent 70%);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:30%;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+.heroText{position:absolute;inset:0;display:flex;align-items:center;z-index:2;pointer-events:none}
+.heroText .wrap{width:100%}
+.heroText .box{max-width:560px;pointer-events:auto}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;height:32px;padding:0 14px 0 6px;border-radius:16px;border:1px solid var(--line2);background:rgba(5,14,26,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:13px;color:var(--dim)}
+.eyebrow b{height:22px;padding:0 9px;border-radius:11px;background:var(--c);color:#02121d;font-size:12px;display:inline-flex;align-items:center;font-weight:600}
+h1{font:700 clamp(48px,7.4vw,104px)/.92 Rajdhani,sans-serif;margin:22px 0 22px;letter-spacing:-.01em;text-wrap:balance}
+h1 .g{background:linear-gradient(100deg,#fff 0%,#bfeaff 40%,var(--c) 70%,#5fb6ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(17px,1.4vw,19px);color:#a9bccd;max-width:30em;margin:0 0 34px;font-weight:300}
+.cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.dl{position:relative;display:inline-flex;align-items:center;gap:14px;height:64px;padding:0 30px 0 24px;border-radius:20px;color:#02121d;font-weight:600;font-size:17px;background:linear-gradient(180deg,#bdeeff,var(--c) 45%,#45b4ff);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 -2px 0 rgba(0,40,80,.25) inset,0 20px 60px -14px rgba(90,190,255,.75),0 0 0 1px rgba(124,214,255,.6);transition:transform .5s var(--ease),box-shadow .5s var(--ease);overflow:hidden;isolation:isolate}
+.dl::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.65) 50%,transparent 70%);transform:translateX(-120%);transition:transform .9s var(--ease);z-index:-1}
+.dl:hover{transform:translateY(-3px);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 -2px 0 rgba(0,40,80,.25) inset,0 30px 80px -14px rgba(90,190,255,.95),0 0 0 1px rgba(124,214,255,.8)}
+.dl:hover::before{transform:translateX(120%)}
 .dl svg{width:22px;height:22px}
-.meta{margin-top:14px;font-size:14px;color:var(--dim)}
-.orb{position:relative;aspect-ratio:1;width:min(100%,460px);justify-self:center}
-.orb .core{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle at 36% 32%,#bff0ff 0,#4ec3ff 18%,#0b4a7a 52%,#021422 78%);box-shadow:0 0 90px 10px rgba(111,211,255,.35),inset -30px -40px 80px rgba(0,0,0,.7)}
-.orb .ring{position:absolute;inset:6%;border-radius:50%;border:1px solid rgba(111,211,255,.35);animation:spin 26s linear infinite}
-.orb .ring:nth-child(2){inset:0;border-style:dashed;border-color:rgba(111,211,255,.18);animation-duration:60s;animation-direction:reverse}
-.orb .ring::after{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;border-radius:50%;background:var(--w);box-shadow:0 0 14px var(--w)}
-.orb .ring:nth-child(2)::after{background:var(--c);box-shadow:0 0 14px var(--c);top:auto;bottom:-4px}
-@keyframes spin{to{transform:rotate(360deg)}}
-section{padding:70px 0;border-top:1px solid var(--line)}
-h2{font:600 clamp(30px,4vw,44px)/1.05 Rajdhani,sans-serif;margin:0 0 10px}
-.sub{color:var(--dim);margin:0 0 34px;max-width:40em}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;counter-reset:s}
-.step{border:1px solid var(--line);border-radius:20px;padding:24px;background:linear-gradient(180deg,rgba(111,211,255,.05),transparent)}
-.step b{display:block;font:600 22px Rajdhani,sans-serif;margin-bottom:6px}
-.step b::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--c);color:var(--c);font-size:16px;margin-right:10px}
-.step p{margin:0;color:var(--dim);font-size:15px}
-.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:20px;overflow:hidden}
-.feat div{background:var(--bg);padding:22px}
-.feat b{display:block;font:600 20px Rajdhani,sans-serif;margin-bottom:4px}
-.feat span{color:var(--dim);font-size:15px}
-.warn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:center}
-.shot{border-radius:16px;background:#0b5fa8;padding:26px;color:#fff;font-size:14px;box-shadow:0 20px 60px -20px #000}
-.shot b{font-size:20px;display:block;margin-bottom:10px;font-weight:600}
-.shot .lnk{text-decoration:underline;margin:14px 0}
-.shot .row{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
-.shot .row span{border:1px solid #fff;padding:6px 14px;font-size:13px}
-.shot .row span.hl{background:#fff;color:#0b5fa8;outline:2px solid var(--w);outline-offset:3px}
-details{border-bottom:1px solid var(--line);padding:16px 0}
-summary{cursor:pointer;font-weight:600;list-style:none}
-summary::after{content:"+";float:right;color:var(--c)}
-details[open] summary::after{content:"–"}
-details p{color:var(--dim);margin:10px 0 0}
-footer{padding:40px 0 60px;color:var(--dim);font-size:13px;border-top:1px solid var(--line)}
-.dl:focus-visible,summary:focus-visible{outline:2px solid var(--w);outline-offset:3px}
-@media(max-width:820px){.hero{grid-template-columns:1fr;padding-top:10px}.orb{width:min(70vw,320px);order:-1}.steps,.feat{grid-template-columns:1fr}.warn{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.orb .ring{animation:none}}
+.dl small{display:block;font-size:12px;font-weight:500;opacity:.7;margin-top:-2px}
+.dl span{line-height:1.15}
+.ghost{height:64px;padding:0 24px;border-radius:20px;border:1px solid var(--line2);display:inline-flex;align-items:center;gap:10px;color:var(--ink);background:rgba(5,14,26,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:border-color .3s,background .3s}
+.ghost:hover{border-color:rgba(124,214,255,.5);background:rgba(124,214,255,.08)}
+.meta{margin-top:18px;font-size:13px;color:var(--faint);display:flex;gap:16px;flex-wrap:wrap}
+.meta span::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--c);margin-right:8px;vertical-align:middle;opacity:.7}
+.hud{position:absolute;z-index:2;font:500 12px Rajdhani,sans-serif;letter-spacing:.18em;color:rgba(160,215,255,.55);pointer-events:none}
+.hud.tl{left:max(5vw,20px);bottom:56px}.hud.tr{right:max(5vw,20px);bottom:56px;text-align:right}
+.hud b{display:block;font-size:20px;color:var(--ink);letter-spacing:.06em;font-weight:600}
+.scrollcue{position:absolute;left:50%;bottom:26px;z-index:3;width:24px;height:38px;border:1px solid var(--line2);border-radius:12px;transform:translateX(-50%)}
+.scrollcue::after{content:"";position:absolute;left:50%;top:8px;width:3px;height:7px;border-radius:2px;background:var(--c);transform:translateX(-50%);animation:cue 2.2s var(--ease) infinite}
+@keyframes cue{0%{opacity:0;transform:translate(-50%,0)}30%{opacity:1}80%{opacity:0;transform:translate(-50%,12px)}100%{opacity:0}}
+
+/* intro */
+.intro .heroText .box>*{opacity:0;transform:translateY(26px);filter:blur(8px)}
+.ready .heroText .box>*{opacity:1;transform:none;filter:none;transition:opacity 1.4s var(--ease),transform 1.4s var(--ease),filter 1.4s var(--ease)}
+.ready .heroText .box>*:nth-child(2){transition-delay:.12s}.ready .heroText .box>*:nth-child(3){transition-delay:.24s}.ready .heroText .box>*:nth-child(4){transition-delay:.36s}.ready .heroText .box>*:nth-child(5){transition-delay:.48s}
+.intro .hud,.intro nav,.intro .scrollcue{opacity:0}
+.ready .hud,.ready nav,.ready .scrollcue{opacity:1;transition:opacity 1.6s ease .8s}
+
+/* ---------- sections ---------- */
+section{position:relative;padding:clamp(90px,12vw,160px) 0}
+.kicker{font:600 13px Rajdhani,sans-serif;letter-spacing:.28em;color:var(--c);margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.kicker::before{content:"";width:28px;height:1px;background:var(--c)}
+h2{font:700 clamp(36px,5vw,64px)/1 Rajdhani,sans-serif;margin:0 0 18px;text-wrap:balance;letter-spacing:-.005em}
+.sub{color:var(--dim);font-size:18px;max-width:36em;margin:0;font-weight:300}
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+/* ---------- monitor ---------- */
+.stage{perspective:1800px;margin-top:70px}
+.monitor{position:relative;width:min(100%,1040px);margin:0 auto;transform-style:preserve-3d;will-change:transform;transform:rotateX(calc(var(--tilt,1)*24deg)) scale(calc(1 - var(--tilt,1)*.08));transform-origin:50% 100%}
+.bezel{position:relative;border-radius:20px;padding:12px;background:linear-gradient(160deg,#2a3038,#0c0f13 40%,#05070a);box-shadow:0 0 0 1px rgba(255,255,255,.06),0 1px 0 rgba(255,255,255,.12) inset,0 60px 120px -40px rgba(0,0,0,.9),0 40px 140px -50px rgba(60,170,255,.35)}
+.screen{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#02060c}
+.screen::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.08) 0%,rgba(255,255,255,.02) 28%,transparent 42%);pointer-events:none;z-index:9}
+.neck{width:16%;height:70px;margin:0 auto;background:linear-gradient(90deg,#0a0d11,#262c34 50%,#0a0d11);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
+.base{width:36%;height:14px;margin:0 auto;border-radius:4px 4px 10px 10px;background:linear-gradient(180deg,#2b313a,#0b0e12);box-shadow:0 30px 60px -10px rgba(0,0,0,.9)}
+.glowfloor{width:70%;height:60px;margin:-30px auto 0;background:radial-gradient(closest-side,rgba(90,190,255,.22),transparent);filter:blur(10px)}
+/* mini jarvis UI */
+.ui{position:absolute;inset:0;font-family:Rajdhani,sans-serif;color:#dfefff}
+#earth2{position:absolute;inset:0;width:100%;height:100%}
+.ui .rail{position:absolute;left:2.2%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:1.4vw;padding:1.1vw .7vw;border:1px solid rgba(140,205,255,.14);border-radius:12px;background:rgba(4,10,18,.5)}
+.ui .rail i{width:clamp(8px,1.1vw,14px);height:clamp(8px,1.1vw,14px);border:1.5px solid rgba(190,225,255,.55);border-radius:3px;display:block}
+.ui .rail i:nth-child(2){border-radius:50%}.ui .rail i:nth-child(4){border-radius:50%;border-color:var(--c)}
+.ui .tb{position:absolute;left:3.2%;top:4.5%;font-weight:700;letter-spacing:.3em;font-size:clamp(8px,1vw,13px)}
+.ui .tb small{display:block;font-weight:500;letter-spacing:.1em;color:rgba(160,200,235,.55);margin-top:2px}
+.ui .clk{position:absolute;right:3.2%;top:3.5%;text-align:right;font-weight:300;font-size:clamp(20px,4.2vw,54px);line-height:1}
+.ui .clk small{font-size:.36em;color:rgba(160,200,235,.6);margin-left:2px}
+.ui .gauges{position:absolute;right:3.2%;top:17%;display:flex;gap:.8vw}
+.ui .gauges svg{width:clamp(22px,3.2vw,42px);height:clamp(22px,3.2vw,42px);transform:rotate(-90deg)}
+.ui .gauges circle{fill:none;stroke-width:3}
+.ui .card{position:absolute;right:3.2%;top:31%;width:24%;padding:1vw 1.2vw;border-radius:10px;border:1px solid rgba(140,205,255,.18);background:rgba(4,12,22,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-family:Inter,sans-serif;font-size:clamp(7px,.82vw,11px);color:rgba(200,225,245,.8)}
+.ui .card b{display:block;font:600 clamp(10px,1.4vw,18px) Rajdhani,sans-serif;color:#fff}
+.ui .card .bar{height:3px;border-radius:2px;background:rgba(255,255,255,.1);margin-top:.6vw;overflow:hidden}.ui .card .bar i{display:block;height:100%;width:62%;background:linear-gradient(90deg,var(--c),#9ff);}
+.ui .chat{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);width:46%;display:flex;flex-direction:column;gap:.6vw;align-items:stretch}
+.ui .bubble{align-self:flex-end;max-width:80%;padding:.6vw 1vw;border-radius:12px 12px 3px 12px;background:rgba(124,214,255,.16);border:1px solid rgba(124,214,255,.3);font:400 clamp(7px,.9vw,12px) Inter,sans-serif;opacity:0;transform:translateY(6px);transition:.6s var(--ease)}
+.ui .bubble.j{align-self:flex-start;border-radius:12px 12px 12px 3px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+.ui .bubble.on{opacity:1;transform:none}
+.ui .input{height:clamp(22px,3vw,40px);border-radius:999px;border:1px solid rgba(140,205,255,.22);background:rgba(4,12,22,.7);display:flex;align-items:center;padding:0 1.2vw;gap:.8vw;font:400 clamp(7px,.9vw,12px) Inter,sans-serif;color:rgba(220,236,250,.9)}
+.ui .input i{width:clamp(6px,.7vw,9px);height:clamp(6px,.7vw,9px);border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);flex:none;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.ui .caret{display:inline-block;width:1px;height:1em;background:currentColor;margin-left:1px;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- features ---------- */
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:60px}
+.feat{position:relative;padding:30px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));border:1px solid var(--line);overflow:hidden;transition:border-color .5s,transform .7s var(--ease)}
+.feat::before{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),rgba(124,214,255,.13),transparent 45%);opacity:0;transition:opacity .5s}
+.feat:hover{border-color:var(--line2);transform:translateY(-4px)}.feat:hover::before{opacity:1}
+.ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,rgba(124,214,255,.2),rgba(124,214,255,.04));border:1px solid rgba(124,214,255,.25);margin-bottom:22px;position:relative}
+.ico svg{width:24px;height:24px;stroke:var(--c);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.feat h3{font:600 24px Rajdhani,sans-serif;margin:0 0 6px;position:relative}
+.feat p{margin:0;color:var(--dim);font-size:15px;position:relative}
+.feat.big{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+.feat .mini{position:relative;height:100%;min-height:180px;border-radius:16px;border:1px solid var(--line);background:#02070e;overflow:hidden}
+.wave{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5px}
+.wave i{width:4px;border-radius:2px;background:linear-gradient(var(--c),#3a8dff);animation:wv 1.4s ease-in-out infinite;height:20%}
+@keyframes wv{50%{height:70%}}
+
+/* ---------- steps ---------- */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:60px;position:relative}
+.steps::before{content:"";position:absolute;left:8%;right:8%;top:34px;height:1px;background:linear-gradient(90deg,transparent,var(--line2),transparent)}
+.step{position:relative;text-align:center;padding:0 10px}
+.num{width:68px;height:68px;margin:0 auto 24px;border-radius:50%;display:grid;place-items:center;font:700 26px Rajdhani,sans-serif;color:var(--c);background:radial-gradient(circle at 35% 30%,#0f2740,#030a14);border:1px solid rgba(124,214,255,.35);box-shadow:0 0 0 8px var(--bg),0 0 40px -6px rgba(124,214,255,.5);position:relative}
+.step h3{font:600 26px Rajdhani,sans-serif;margin:0 0 8px}
+.step p{color:var(--dim);margin:0;font-size:15px}
+code{font:13px ui-monospace,Consolas,monospace;padding:2px 7px;border-radius:6px;background:rgba(124,214,255,.1);color:#cfeeff}
+
+/* ---------- smartscreen ---------- */
+.warn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:60px;align-items:center}
+.win{border-radius:14px;overflow:hidden;box-shadow:0 50px 100px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.08);transform:perspective(1400px) rotateY(-10deg) rotateX(4deg);transition:transform 1s var(--ease)}
+.win:hover{transform:perspective(1400px) rotateY(-3deg) rotateX(1deg)}
+.win .body{background:#0a5cb0;padding:34px 34px 26px;color:#fff;font:14px/1.55 "Segoe UI",Inter,sans-serif}
+.win h4{font:400 26px/1.2 "Segoe UI Light","Segoe UI",Inter,sans-serif;margin:0 0 14px}
+.win .ln{text-decoration:underline;margin:16px 0 0;display:inline-block;position:relative}
+.win .row{display:flex;justify-content:flex-end;gap:10px;margin-top:40px}
+.win .row span{border:2px solid #fff;padding:7px 20px;font-size:14px}
+.win .row .hl{background:#fff;color:#0a5cb0;box-shadow:0 0 0 3px #0a5cb0,0 0 0 5px var(--w)}
+.tag{position:absolute;font:600 12px Inter,sans-serif;background:var(--w);color:#1d1000;padding:4px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.ln .tag{left:calc(100% + 12px);top:-2px}
+.tip{display:flex;gap:14px;margin-top:26px;padding:18px 20px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.tip b{color:var(--ink);font-weight:600}
+.tip svg{width:22px;height:22px;flex:none;stroke:var(--c);fill:none;stroke-width:1.7;margin-top:2px}
+
+/* ---------- faq ---------- */
+.faq{max-width:820px;margin:50px auto 0}
+.q{border-bottom:1px solid var(--line)}
+.q button{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 4px;cursor:pointer;font-size:18px;font-weight:500}
+.q button:focus-visible{outline:2px solid var(--c);outline-offset:4px;border-radius:6px}
+.q .pm{width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);position:relative;flex:none;transition:transform .6s var(--ease),background .4s}
+.q .pm::before,.q .pm::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:1.5px;background:var(--c);transform:translate(-50%,-50%)}
+.q .pm::after{transform:translate(-50%,-50%) rotate(90deg);transition:transform .6s var(--ease)}
+.q.open .pm{transform:rotate(180deg);background:rgba(124,214,255,.1)}.q.open .pm::after{transform:translate(-50%,-50%) rotate(0)}
+.q .a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s var(--ease)}
+.q.open .a{grid-template-rows:1fr}
+.q .a>div{overflow:hidden}
+.q .a p{margin:0;padding:0 4px 24px;color:var(--dim);max-width:44em}
+
+/* ---------- final ---------- */
+.final{text-align:center;overflow:hidden}
+.final .orb{position:absolute;left:50%;top:50%;width:min(900px,140vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(60,160,255,.22),rgba(60,160,255,.05) 60%,transparent);filter:blur(20px);pointer-events:none}
+.final h2{font-size:clamp(44px,7vw,92px)}
+.final .cta{justify-content:center;margin-top:34px}
+footer{border-top:1px solid var(--line);padding:34px 0 50px;color:var(--faint);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+@media(max-width:900px){
+  .links a:not(.pill){display:none}
+  .feats{grid-template-columns:1fr}.feat.big{grid-column:auto;grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr;gap:50px}.steps::before{display:none}
+  .warn{grid-template-columns:1fr;gap:40px}
+  .hud{display:none}
+  .heroText{align-items:flex-end;padding-bottom:90px}
+  .hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 30%,rgba(1,4,9,.85) 75%);pointer-events:none}
+  .ui .card,.ui .rail{display:none}.ui .chat{width:80%}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
-<body>
-<div class="wrap">
-<header><div class="brand">J.A.R.V.I.S.</div><a href="#faq">Časté otázky</a></header>
+<body class="intro">
 
-<div class="hero">
-  <div>
-    <h1>Tvůj vlastní <span>J.A.R.V.I.S.</span> na plochu.</h1>
-    <p class="lead">Osobní asistent pro Windows ve stylu Tonyho Starka. Mluví česky, hlídá počasí, čas, úkoly a výkon PC a má živou 3D Zemi z fotek NASA. Při prvním spuštění se tě zeptá, jak se jmenuješ a odkud jsi.</p>
-    <a class="dl" id="dl" href="https://github.com/mgmaleyyy/jarvis-app/releases/latest/download/JARVIS-Setup.exe">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
-      Stáhnout pro Windows</a>
-    <div class="meta">Windows 10 a 11 · zdarma · instalace bez admin práv</div>
-  </div>
-  <div class="orb" aria-hidden="true"><div class="ring"></div><div class="ring"></div><div class="core"></div></div>
-</div>
+<nav id="nav"><div class="wrap">
+  <div class="brand"><i></i>J.A.R.V.I.S.</div>
+  <div class="links"><a href="#ukazka">Ukázka</a><a href="#funkce">Funkce</a><a href="#faq">Otázky</a><a class="pill dlink" href="#">Stáhnout</a></div>
+</div></nav>
 
-<section>
-  <h2>Za minutu jedeš</h2>
-  <p class="sub">Žádný Python, žádné složky, žádné .bat soubory. Normální instalačka jako u každé jiné appky.</p>
-  <div class="steps">
-    <div class="step"><b>Stáhni</b><p>Klikni na tlačítko nahoře. Stáhne se <code>JARVIS-Setup.exe</code>.</p></div>
-    <div class="step"><b>Nainstaluj</b><p>Spusť ho. Když vyskočí modré okno, klikni na <i>Další informace → Přesto spustit</i> (vysvětlení níž).</p></div>
-    <div class="step"><b>Představ se</b><p>Jarvis se zeptá na jméno a město. Pak ho najdeš ve Startu, stačí napsat „jar“.</p></div>
-  </div>
-</section>
-
-<section>
-  <h2>Co umí</h2>
-  <p class="sub">Všechno běží u tebe v počítači. Žádný účet, žádná registrace.</p>
-  <div class="feat">
-    <div><b>Živá Země</b><span>Skutečné fotky NASA, den a noc v reálném čase, ISS na oběžné dráze.</span></div>
-    <div><b>Mluví česky</b><span>Pozdraví tě jménem, řekne počasí a co tě dnes čeká.</span></div>
-    <div><b>Úkoly a rozvrh</b><span>Rozvrh, kartičky na učení, návyky, odpočty.</span></div>
-    <div><b>Fokus</b><span>Časovač na soustředění, který tě nepustí na TikTok.</span></div>
-    <div><b>Ovládání PC</b><span>Hudba, hlasitost, výkon, spouštění aplikací.</span></div>
-    <div><b>Ctrl+K</b><span>Rychlé hledání a příkazy odkudkoliv.</span></div>
-  </div>
-</section>
-
-<section>
-  <div class="warn">
-    <div>
-      <h2>„Windows ochránil počítač“?</h2>
-      <p class="sub" style="margin-bottom:14px">To je normální. Windows tohle okno ukazuje u každé nové aplikace od nezávislého vývojáře, která ještě nemá drahý certifikát od Microsoftu. Neznamená to, že je v ní virus.</p>
-      <p class="sub" style="margin:0">Klikni na <b style="color:var(--ink)">Další informace</b> a pak na <b style="color:var(--ink)">Přesto spustit</b>. Celý zdrojový kód je veřejně na <a href="https://github.com/mgmaleyyy/jarvis-app">GitHubu</a> a instalačku sestavují servery GitHubu, ne něčí počítač.</p>
+<header class="hero">
+  <canvas id="earth"></canvas>
+  <div class="heroText"><div class="wrap"><div class="box">
+    <div class="eyebrow"><b id="ver">NOVÉ</b> Mozek zdarma a lidský hlas</div>
+    <h1>Tvůj osobní <span class="g">J.A.R.V.I.S.</span></h1>
+    <p class="lead">Asistent pro Windows ve stylu Tonyho Starka. Mluví česky, ovládá tvůj počítač a má živou 3D Zemi z fotek NASA. Přesně takovou, jakou vidíš za tímhle textem.</p>
+    <div class="cta">
+      <a class="dl dlink" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg><span>Stáhnout pro Windows<small id="dlmeta">Windows 10 a 11 · zdarma</small></span></a>
+      <a class="ghost" href="#ukazka">Jak vypadá →</a>
     </div>
-    <div class="shot" aria-hidden="true"><b>Systém Windows ochránil počítač</b>Filtr SmartScreen v programu Microsoft Defender zabránil spuštění nerozpoznané aplikace.<div class="lnk">Další informace</div><div class="row"><span class="hl">Přesto spustit</span><span>Nespouštět</span></div></div>
+    <div class="meta"><span>Bez Pythonu a .bat souborů</span><span>Bez admin práv</span><span>Žádný účet</span></div>
+  </div></div></div>
+  <div class="hud tl">ORBITÁLNÍ POHLED<b id="hudTime">--:--:--</b></div>
+  <div class="hud tr">SUBSOLÁRNÍ BOD<b id="hudSun">—</b></div>
+  <div class="scrollcue" aria-hidden="true"></div>
+</header>
+
+<section id="ukazka">
+  <div class="wrap">
+    <div class="rv"><div class="kicker">UKÁZKA</div><h2>Celej počítač pod jedním hlasem.</h2><p class="sub">Napíšeš nebo řekneš, co potřebuješ. Jarvis pustí hudbu, řekne počasí, otevře appku nebo ti vysvětlí černou díru. A mezitím se za ním točí Země.</p></div>
+    <div class="stage" id="stage">
+      <div class="monitor" id="monitor">
+        <div class="bezel"><div class="screen">
+          <canvas id="earth2"></canvas>
+          <div class="ui" aria-hidden="true">
+            <div class="tb">J.A.R.V.I.S.<small>ONLINE · PRAHA</small></div>
+            <div class="clk" id="mClock">--:--</div>
+            <div class="gauges">
+              <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" stroke="rgba(255,255,255,.1)"/><circle id="g1" cx="20" cy="20" r="16" stroke="#7cd6ff" stroke-dasharray="100.5" stroke-dashoffset="70"/></svg>
+              <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" stroke="rgba(255,255,255,.1)"/><circle id="g2" cx="20" cy="20" r="16" stroke="#a78bff" stroke-dasharray="100.5" stroke-dashoffset="55"/></svg>
+              <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" stroke="rgba(255,255,255,.1)"/><circle id="g3" cx="20" cy="20" r="16" stroke="#ffb85c" stroke-dasharray="100.5" stroke-dashoffset="80"/></svg>
+            </div>
+            <div class="rail"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="card"><b>Praha · 4 °C</b>Polojasno, večer déšť<div class="bar"><i></i></div></div>
+            <div class="chat"><div class="bubble" id="bu"></div><div class="bubble j" id="bj"></div><div class="input"><i></i><span id="typed"></span><span class="caret"></span></div></div>
+          </div>
+        </div></div>
+        <div class="neck"></div><div class="base"></div><div class="glowfloor"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="funkce">
+  <div class="wrap">
+    <div class="rv"><div class="kicker">FUNKCE</div><h2>Všechno, co od Jarvise čekáš.</h2><p class="sub">Běží u tebe v počítači. Bez registrace, bez předplatného.</p></div>
+    <div class="feats">
+      <div class="feat big rv"><div><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><h3>Mluví jako ve filmu</h3><p>Česky tě pozdraví jménem, řekne počasí a co tě dneska čeká. S lidským hlasem z ElevenLabs zní skoro jako originál, a pořád zdarma.</p></div><div class="mini"><div class="wave" id="wave"></div></div></div>
+      <div class="feat rv"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.3 3 14.7 0 18M12 3c-3 3.3-3 14.7 0 18"/></svg></div><h3>Živá Země</h3><p>Fotky NASA, den a noc v reálném čase, mraky a ISS na oběžné dráze.</p></div>
+      <div class="feat rv"><div class="ico"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></div><h3>Mozek zdarma</h3><p>Odpovídá na cokoliv a sám ovládá PC. Stačí klíč zdarma z Groq, žádná karta.</p></div>
+      <div class="feat rv"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3>Ovládání PC</h3><p>Hudba, hlasitost, aplikace, screenshoty a výkon procesoru i grafiky.</p></div>
+      <div class="feat rv"><div class="ico"><svg viewBox="0 0 24 24"><path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="3"/></svg></div><h3>Úkoly a rozvrh</h3><p>Rozvrh, kartičky na učení, návyky a odpočty do prázdnin.</p></div>
+      <div class="feat rv"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".5"/></svg></div><h3>Fokus režim</h3><p>Časovač na soustředění, kterej tě nepustí na TikTok.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="rv" style="text-align:center"><div class="kicker" style="justify-content:center">INSTALACE</div><h2>Za minutu jedeš.</h2><p class="sub" style="margin:0 auto">Normální instalačka jako u každé jiné appky.</p></div>
+    <div class="steps">
+      <div class="step rv"><div class="num">1</div><h3>Stáhni</h3><p>Klikni na tlačítko. Stáhne se <code>JARVIS-Setup.exe</code>.</p></div>
+      <div class="step rv"><div class="num">2</div><h3>Nainstaluj</h3><p>Spusť ho. Když vyskočí modré okno, dej <i>Další informace → Přesto spustit</i>.</p></div>
+      <div class="step rv"><div class="num">3</div><h3>Představ se</h3><p>Jarvis se zeptá na jméno a město. Pak ho najdeš ve Startu, stačí napsat „jar“.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap warn">
+    <div class="rv">
+      <div class="kicker">BEZ PANIKY</div>
+      <h2>„Windows ochránil počítač“?</h2>
+      <p class="sub">Tohle okno Windows ukazuje u každé nové appky od nezávislého vývojáře, která ještě nemá drahý certifikát od Microsoftu. Neznamená to virus.</p>
+      <div class="tip"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg><div>Klikni na <b>Další informace</b> a pak <b>Přesto spustit</b>. Celej kód je veřejně na <a href="https://github.com/mgmaleyyy/jarvis-app">GitHubu</a> a instalačku sestavují servery GitHubu, ne něčí počítač.</div></div>
+    </div>
+    <div class="rv"><div class="win" aria-hidden="true"><div class="body"><h4>Systém Windows ochránil počítač</h4>Filtr SmartScreen v programu Microsoft Defender zabránil spuštění nerozpoznané aplikace. Spuštění této aplikace by mohlo počítač ohrozit.<br><span class="ln">Další informace<span class="tag">1. klikni sem</span></span><div class="row"><span class="hl" style="position:relative">Přesto spustit<span class="tag" style="left:50%;top:calc(100% + 12px);transform:translateX(-50%)">2. pak sem</span></span><span>Nespouštět</span></div></div></div></div>
   </div>
 </section>
 
 <section id="faq">
-  <h2>Časté otázky</h2>
-  <details><summary>Antivirus to smazal nebo zablokoval</summary><p>Některé antiviry (hlavně Avast a AVG) občas označí nové aplikace postavené v Pythonu jako podezřelé, protože je ještě neznají. Je to planý poplach. Obnov soubor z karantény nebo dej výjimku pro složku <code>%LOCALAPPDATA%\Programs\JARVIS</code>. Windows Defender by to blokovat neměl.</p></details>
-  <details><summary>Potřebuju něco doinstalovat?</summary><p>Ne. Python je zabalený uvnitř. Jarvis se otevírá v okně Microsoft Edge, který má každý Windows.</p></details>
-  <details><summary>Jak ho odinstaluju?</summary><p>Nastavení → Aplikace → J.A.R.V.I.S. → Odinstalovat. Jako cokoliv jiného.</p></details>
-  <details><summary>Funguje na Macu nebo mobilu?</summary><p>Zatím jen Windows 10 a 11.</p></details>
-  <details><summary>Posílá někam moje data?</summary><p>Ne. Jméno, úkoly a nastavení zůstávají u tebe v počítači. Internet používá jen na počasí, mapy a fotky Země.</p></details>
+  <div class="wrap">
+    <div class="rv" style="text-align:center"><div class="kicker" style="justify-content:center">OTÁZKY</div><h2>Časté otázky</h2></div>
+    <div class="faq rv" id="faqList"></div>
+  </div>
 </section>
 
-<footer>J.A.R.V.I.S. je fanouškovský projekt, nemá nic společného s Marvelem ani Microsoftem.</footer>
-</div>
+<section class="final">
+  <div class="orb"></div>
+  <div class="wrap rv" style="position:relative">
+    <h2>Systémy online.<br><span style="color:var(--c)">Čekám na tebe.</span></h2>
+    <div class="cta"><a class="dl dlink" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg><span>Stáhnout pro Windows<small class="dlmeta2">zdarma</small></span></a></div>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>J.A.R.V.I.S. je fanouškovský projekt, nemá nic společného s Marvelem ani Microsoftem.</span><a href="https://github.com/mgmaleyyy/jarvis-app">Zdrojový kód na GitHubu</a></div></footer>
+
+<script>
+{
+const DL = "https://github.com/mgmaleyyy/jarvis-app/releases/latest/download/JARVIS-Setup.exe";
+document.querySelectorAll(".dlink").forEach(a => a.href = DL);
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const RAD = Math.PI/180;
+
+// version from GitHub
+fetch("https://api.github.com/repos/mgmaleyyy/jarvis-app/releases/latest").then(r => r.ok ? r.json() : null).then(j => {
+  if (!j) return; const a = (j.assets||[]).find(x => x.name === "JARVIS-Setup.exe");
+  document.getElementById("ver").textContent = j.tag_name;
+  if (a){ const mb = (a.size/1048576).toFixed(1).replace(".", ","); document.getElementById("dlmeta").textContent = `${j.tag_name} · ${mb} MB · Windows 10 a 11`; document.querySelector(".dlmeta2").textContent = `${j.tag_name} · ${mb} MB · zdarma`; }
+}).catch(() => {});
+
+// ---------- FAQ ----------
+const FAQ = [
+  ["Antivirus to smazal nebo zablokoval", "Některé antiviry (hlavně Avast a AVG) občas označí nové aplikace postavené v Pythonu jako podezřelé, protože je ještě neznají. Je to planý poplach. Obnov soubor z karantény nebo přidej výjimku pro složku %LOCALAPPDATA%\\Programs\\JARVIS. Windows Defender by to blokovat neměl."],
+  ["Potřebuju něco doinstalovat?", "Ne. Python i fotky Země jsou zabalené uvnitř instalačky. Jarvis se otevírá v okně Microsoft Edge, který má každý Windows."],
+  ["Jak mu dám mozek a lidský hlas?", "V Nastavení (ozubené kolečko vlevo) vložíš klíč zdarma z console.groq.com (mozek) a případně z elevenlabs.io (hlas). Obě služby mají free plán bez karty, takže nic nezaplatíš."],
+  ["Jak ho aktualizuju?", "Stáhni novou verzi z téhle stránky a nainstaluj ji přes starou. Nastavení, úkoly i klíče zůstanou."],
+  ["Jak ho odinstaluju?", "Nastavení Windows → Aplikace → J.A.R.V.I.S. → Odinstalovat. Jako cokoliv jiného."],
+  ["Posílá někam moje data?", "Ne. Jméno, úkoly a nastavení zůstávají u tebe v počítači. Internet používá jen na počasí a na odpovědi mozku, když mu vložíš klíč."],
+  ["Funguje na Macu nebo mobilu?", "Zatím jen Windows 10 a 11."]
+];
+const fl = document.getElementById("faqList");
+fl.innerHTML = FAQ.map(([q,a],i) => `<div class="q"><button aria-expanded="false" aria-controls="fa${i}">${q}<span class="pm"></span></button><div class="a" id="fa${i}"><div><p>${a}</p></div></div></div>`).join("");
+fl.querySelectorAll(".q button").forEach(b => b.onclick = () => { const q = b.parentElement, o = !q.classList.contains("open"); q.classList.toggle("open", o); b.setAttribute("aria-expanded", o); });
+
+// ---------- reveal ----------
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold:.15, rootMargin:"0px 0px -8% 0px"});
+document.querySelectorAll(".rv").forEach((el, i) => { const sib = [...el.parentElement.children].filter(x => x.classList.contains("rv")); const k = sib.indexOf(el); el.style.transitionDelay = (k > 0 ? k*.08 : 0) + "s"; io.observe(el); });
+document.querySelectorAll(".feat").forEach(f => f.addEventListener("pointermove", e => { const r = f.getBoundingClientRect(); f.style.setProperty("--mx", (e.clientX - r.left) + "px"); f.style.setProperty("--my", (e.clientY - r.top) + "px"); }));
+const wave = document.getElementById("wave"); wave.innerHTML = Array.from({length:34}, (_, i) => `<i style="animation-delay:${(-i*.11).toFixed(2)}s;animation-duration:${(1+((i*37)%7)/10).toFixed(2)}s"></i>`).join("");
+
+// ---------- globe renderer ----------
+const VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+const FS = `precision highp float;
+uniform sampler2D uDay,uNight,uCloud;uniform mat3 uM;uniform vec3 uSun,uSunV;uniform vec2 uC;uniform float uR,uT,uRev,uCO,uStars,uTex;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+vec3 stars(vec2 f){vec3 c=vec3(0.);for(int i=0;i<3;i++){float s=i==0?2.5:i==1?5.:9.;vec2 g=f/s;vec2 id=floor(g);float r=h(id+float(i)*7.3);if(r>.9){vec2 o=vec2(h(id+1.3),h(id+2.7))*.8+.1;float d=length(fract(g)-o);float tw=.65+.35*sin(uT*(.6+r*2.)+r*50.);c+=mix(vec3(.7,.82,1.),vec3(1.,.9,.8),h(id+9.))*smoothstep(.1,0.,d)*(r-.9)*10.*tw*(i==2?1.6:1.);}}return c;}
+void main(){
+ vec2 f=gl_FragCoord.xy; vec2 uv=(f-uC)/uR; float r=length(uv);
+ vec3 col=vec3(.002,.006,.014)+stars(f)*uStars*smoothstep(1.02,1.3,r);
+ col+=vec3(.02,.06,.13)*exp(-length((f-uC)/uR)*.9)*.6;
+ if(r<1.){
+  vec3 q=vec3(uv,sqrt(1.-r*r)); vec3 p=uM*q;
+  float lat=asin(clamp(p.y,-1.,1.)),lon=atan(p.x,p.z);
+  vec2 tc=vec2(lon/6.2831853+.5,.5-lat/3.1415927);
+  vec3 day=texture2D(uDay,tc).rgb; vec3 ni=texture2D(uNight,tc).rgb; float cl=texture2D(uCloud,vec2(fract(tc.x+uCO),tc.y)).r;
+  day=pow(day,vec3(1.08));
+  float l=dot(p,uSun); float d=smoothstep(-.08,.2,l); float li=max(l,0.);
+  vec3 dc=day*(.05+1.25*li); dc=mix(dc,vec3(.96,.98,1.)*(.06+1.1*li),cl*.92);
+  vec3 cs=texture2D(uCloud,vec2(fract(tc.x+uCO-.002),tc.y+.002)).rrr; dc*=1.-.25*cs.r*(1.-cl)*d;
+  vec3 nc=ni*vec3(1.,.72,.42)*2.2*(1.-cl*.85);
+  vec3 c=mix(nc,dc,d);
+  float oc=smoothstep(.0,.08,day.b-day.r*1.1)*(1.-cl);
+  vec3 H=normalize(uSunV+vec3(0.,0.,1.)); c+=vec3(1.,.86,.66)*pow(max(dot(q,H),0.),70.)*oc*.9*d;
+  c+=vec3(1.,.5,.25)*.05*exp(-abs(l)*30.)*(1.-cl*.4)*d;
+  float fr=pow(1.-q.z,3.); c=mix(c,vec3(.3,.6,1.)*(.08+1.1*d),fr*.75);
+  c=mix(vec3(.01,.03,.06)+vec3(.15,.4,.7)*fr,c,uTex);
+  col=mix(col,c,smoothstep(1.,.993,r)*uRev);
+ }
+ float a=max(r-1.,0.); vec2 nd=normalize(uv+1e-5); float lit=smoothstep(-.5,.7,dot(nd,normalize(uSunV.xy+1e-5)));
+ col+=vec3(.28,.6,1.)*(exp(-a*22.)*.7+exp(-a*5.)*.12)*(.25+.75*lit)*step(.99,r)*uRev;
+ col=1.-exp(-col*1.25); gl_FragColor=vec4(pow(col,vec3(.97)),1.);
+}`;
+function sunNow(){ const d = Date.now()/864e5 - 10957.5, g = (357.529+.98560028*d)*RAD, q = 280.459+.98564736*d;
+  const L = (q+1.915*Math.sin(g)+.020*Math.sin(2*g))*RAD, e = (23.439-3.6e-7*d)*RAD;
+  const ra = Math.atan2(Math.cos(e)*Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e)*Math.sin(L));
+  const gmst = ((18.697374558+24.06570982441908*d)%24+24)%24; let lon = ra/RAD - gmst*15; lon = ((lon+540)%360)-180; return {lat:dec/RAD, lon}; }
+const geo = (lat, lon) => { const a = lat*RAD, b = lon*RAD; return [Math.cos(a)*Math.sin(b), Math.sin(a), Math.cos(a)*Math.cos(b)]; };
+function rotM(yaw, pitch, roll){ const cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+  const R = [cy,0,sy, sp*sy,cp,-sp*cy, -cp*sy,sp,cp*cy]; if (!roll) return R;
+  const cr=Math.cos(roll), sr=Math.sin(roll); const Z=[cr,-sr,0, sr,cr,0, 0,0,1]; const o=[];
+  for (let i=0;i<3;i++) for (let j=0;j<3;j++) o[i*3+j]=Z[i*3]*R[j]+Z[i*3+1]*R[3+j]+Z[i*3+2]*R[6+j]; return o; }
+const mul = (R, v) => [R[0]*v[0]+R[1]*v[1]+R[2]*v[2], R[3]*v[0]+R[4]*v[1]+R[5]*v[2], R[6]*v[0]+R[7]*v[1]+R[8]*v[2]];
+
+function Globe(cv){
+  const gl = cv.getContext("webgl", {antialias:false, alpha:false, powerPreference:"high-performance"}); if (!gl) return null;
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(o)); return o; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+  const ap = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
+  const U = {}; ["uDay","uNight","uCloud","uM","uSun","uSunV","uC","uR","uT","uRev","uCO","uStars","uTex"].forEach(n => U[n] = gl.getUniformLocation(pr, n));
+  const g = {gl, U, loaded:0, tex:0};
+  ["day","night","clouds"].forEach((k, unit) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([4,10,20,255]));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const im = new Image(); im.onload = () => { gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); g.loaded++; }; im.src = "tex/" + k + ".jpg"; });
+  gl.uniform1i(U.uDay, 0); gl.uniform1i(U.uNight, 1); gl.uniform1i(U.uCloud, 2);
+  g.draw = (o) => { const DPR = Math.min(devicePixelRatio||1, o.maxDpr||2), W = cv.clientWidth, H = cv.clientHeight;
+    if (cv.width !== Math.round(W*DPR) || cv.height !== Math.round(H*DPR)){ cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR); gl.viewport(0, 0, cv.width, cv.height); }
+    g.tex += ((g.loaded >= 3 ? 1 : 0) - g.tex)*.04;
+    const R = rotM(o.yaw, o.pitch, o.roll||0), s = sunNow(), sw = geo(s.lat, s.lon), sv = mul(R, sw);
+    gl.uniformMatrix3fv(U.uM, false, new Float32Array(R)); gl.uniform3fv(U.uSun, sw); gl.uniform3fv(U.uSunV, sv);
+    gl.uniform2f(U.uC, o.cx*W*DPR, (1-o.cy)*H*DPR); gl.uniform1f(U.uR, o.r*Math.min(W,H)*DPR);
+    gl.uniform1f(U.uT, o.t); gl.uniform1f(U.uRev, o.rev); gl.uniform1f(U.uCO, o.t*.0015); gl.uniform1f(U.uStars, o.stars); gl.uniform1f(U.uTex, g.tex);
+    gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  return g;
+}
+
+const g1 = Globe(document.getElementById("earth")), g2 = Globe(document.getElementById("earth2"));
+const hero = document.querySelector(".hero"), monitor = document.getElementById("monitor"), stage = document.getElementById("stage"), nav = document.getElementById("nav");
+let mx = 0, my = 0, smx = 0, smy = 0, t0 = performance.now(), rev = 0, heroVis = true, monVis = false;
+addEventListener("pointermove", e => { mx = e.clientX/innerWidth - .5; my = e.clientY/innerHeight - .5; });
+new IntersectionObserver(([e]) => heroVis = e.isIntersecting).observe(hero);
+new IntersectionObserver(([e]) => monVis = e.isIntersecting).observe(stage);
+const ease = x => 1 - Math.pow(1 - x, 4);
+const wide = () => innerWidth > 900;
+function frame(now){
+  const t = (now - t0)/1000; rev = Math.min(1, t/3.2); const er = RM ? 1 : ease(rev);
+  smx += (mx - smx)*.04; smy += (my - smy)*.04;
+  const sy = scrollY, hh = hero.offsetHeight, k = Math.min(1, sy/hh);
+  nav.classList.toggle("solid", sy > 40);
+  if (g1 && heroVis){
+    const spin = RM ? 0 : t*.035;
+    g1.draw({yaw: -15*RAD - spin + smx*.25 - (1-er)*1.4, pitch: 18*RAD + smy*.15, roll: -.12,
+      cx: wide() ? .73 - k*.06 : .5, cy: wide() ? .52 + k*.12 : .27, r: (wide() ? .42 : .33)*(.82 + .18*er)*(1 + k*.35),
+      t, rev: er, stars: Math.min(1, t/1.5)});
+  }
+  if (g2 && monVis){
+    g2.draw({yaw: 10*RAD - t*.05, pitch: 22*RAD, roll: -.1, cx: .5, cy: .46, r: .36, t, rev: 1, stars: 1, maxDpr: 1.5});
+  }
+  // monitor tilt by scroll
+  const r = stage.getBoundingClientRect(), p = Math.max(0, Math.min(1, (innerHeight - r.top)/(innerHeight*.85)));
+  monitor.style.setProperty("--tilt", RM ? 0 : (1 - ease(p)).toFixed(4));
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+setTimeout(() => { document.body.classList.remove("intro"); document.body.classList.add("ready"); }, RM ? 0 : 450);
+
+// HUD + clocks
+const pad = n => String(n).padStart(2, "0");
+setInterval(() => { const d = new Date(), s = sunNow();
+  document.getElementById("hudTime").textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  document.getElementById("hudSun").textContent = `${Math.abs(s.lat).toFixed(1)}° ${s.lat < 0 ? "J" : "S"} · ${Math.abs(s.lon).toFixed(1)}° ${s.lon < 0 ? "Z" : "V"}`;
+  document.getElementById("mClock").innerHTML = `${pad(d.getHours())}:${pad(d.getMinutes())}<small>${pad(d.getSeconds())}</small>`;
+  const w = (Math.sin(Date.now()/2300)+1)/2; document.getElementById("g1").style.strokeDashoffset = 100.5*(1 - (.18 + w*.2)); document.getElementById("g2").style.strokeDashoffset = 100.5*(1 - .46); document.getElementById("g3").style.strokeDashoffset = 100.5*(1 - (.28 + (1-w)*.15));
+}, 1000);
+
+// demo chat
+const DEMO = [
+  ["Jarvisi, jaký bude zítra počasí?", "Zítra v Praze 6 °C a polojasno, pane. Deštník nechte doma."],
+  ["Pusť něco na učení", "Spouštím lofi a pětadvacetiminutový fokus. Soustředění zapnuto."],
+  ["Kolik je hodin v Tokiu?", "V Tokiu je teď o osm hodin víc. Už tam svítá."],
+  ["Jak je vytížená grafika?", "RTX jede na 31 % při 48 °C. Všechny systémy nominální."]
+];
+const typed = document.getElementById("typed"), bu = document.getElementById("bu"), bj = document.getElementById("bj");
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+(async () => { let i = 0; while (true){ const [q, a] = DEMO[i++ % DEMO.length];
+  bu.classList.remove("on"); bj.classList.remove("on"); await sleep(500);
+  for (let c = 1; c <= q.length; c++){ typed.textContent = q.slice(0, c); await sleep(RM ? 0 : 38 + Math.random()*40); }
+  await sleep(450); typed.textContent = ""; bu.textContent = q; bu.classList.add("on");
+  await sleep(900); bj.textContent = a; bj.classList.add("on"); await sleep(3600); } })();
+}
+</script>
 </body>
 </html>

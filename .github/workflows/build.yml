@@ -53,6 +53,14 @@ jobs:
       name: github-pages
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Earth textures for the page
+        run: |
+          pip install pillow
+          python packaging/fetch_tex.py
+          python packaging/pages_tex.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
